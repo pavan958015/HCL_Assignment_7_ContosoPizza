@@ -1,0 +1,67 @@
+@ContosoPizza_HostAddress = http://localhost:5087
+
+GET {{ContosoPizza_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{ContosoPizza_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+GET {{ContosoPizza_HostAddress}}/pizza/
+Accept: application/json
+
+###
+
+
+// post
+POST http://localhost:5087/pizza
+Content-Type: application/json
+
+{
+    "name": "Hawaii",
+    "isGlutenFree": false
+}
+
+
+### Create a second pizza
+POST http://localhost:5087/pizza
+Content-Type: application/json
+
+{
+  "name": "Veggie",
+  "isGlutenFree": true
+}
+
+
+###
+
+PUT http://localhost:5087/pizza/3
+Content-Type: application/json
+
+{
+    "id": 3,
+    "name": "Hawaiian",
+    "isGlutenFree": true
+}
+
+###
+
+PUT http://localhost:5087/pizza/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Margherita",
+  "isGlutenFree": true
+}
+
+### 
+
+DELETE http://localhost:5087/pizza/3
+###
+
+
+DELETE http://localhost:5087/pizza/2
