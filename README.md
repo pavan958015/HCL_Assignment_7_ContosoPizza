@@ -73,11 +73,11 @@ Before running the project, install:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ContosoPizza.git
+git clone https://github.com/pavan958015/HCL_Assignment_7_ContosoPizza.git
 cd ContosoPizza
 ```
 
-Replace `YOUR_USERNAME` with your GitHub username.
+Replace `pavan958015` with your GitHub username.
 
 ### 2. Restore dependencies
 
@@ -273,7 +273,7 @@ Through this project, I practised:
 
 **Your Name**
 
-- GitHub: [YOUR_USERNAME](https://github.com/YOUR_USERNAME)
+- GitHub: [YOUR_USERNAME](https://github.com/pavan958015)
 
 ## 📄 License
 
