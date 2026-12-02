@@ -273,7 +273,7 @@ Through this project, I practised:
 
 **Your Name**
 
-- GitHub: [YOUR_USERNAME](https://github.com/pavan958015)
+- GitHub: [pavan958015](https://github.com/pavan958015)
 
 ## 📄 License
 
