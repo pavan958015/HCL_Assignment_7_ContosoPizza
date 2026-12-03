@@ -1,45 +1,37 @@
+using System.Collections.Concurrent;
 using ContosoPizza.Models;
 
 namespace ContosoPizza.Services;
 
-public static class PizzaService
+public class PizzaService
 {
-    static List<Pizza> Pizzas { get; }
-    static int nextId = 3;
-    static PizzaService()
+    private readonly ConcurrentDictionary<int, Pizza> _pizzas = new(new[]
     {
-        Pizzas = new List<Pizza>
+        new KeyValuePair<int, Pizza>(1, new Pizza { Id = 1, Name = "Classic Italian", IsGlutenFree = false }),
+        new KeyValuePair<int, Pizza>(2, new Pizza { Id = 2, Name = "Veggie", IsGlutenFree = true })
+    });
+    private int _nextId = 2;
+
+    public IEnumerable<Pizza> GetAll() => _pizzas.Values.OrderBy(pizza => pizza.Id).ToArray();
+
+    public Pizza? Get(int id) => _pizzas.GetValueOrDefault(id);
+
+    public void Add(Pizza pizza)
+    {
+        pizza.Id = Interlocked.Increment(ref _nextId);
+        _pizzas[pizza.Id] = pizza;
+    }
+
+    public bool Delete(int id) => _pizzas.TryRemove(id, out _);
+
+    public bool Update(Pizza pizza)
+    {
+        while (_pizzas.TryGetValue(pizza.Id, out var existingPizza))
         {
-            new Pizza { Id = 1, Name = "Classic Italian", IsGlutenFree = false },
-            new Pizza { Id = 2, Name = "Veggie", IsGlutenFree = true }
-        };
-    }
+            if (_pizzas.TryUpdate(pizza.Id, pizza, existingPizza))
+                return true;
+        }
 
-    public static List<Pizza> GetAll() => Pizzas;
-
-    public static Pizza? Get(int id) => Pizzas.FirstOrDefault(p => p.Id == id);
-
-    public static void Add(Pizza pizza)
-    {
-        pizza.Id = nextId++;
-        Pizzas.Add(pizza);
-    }
-
-    public static void Delete(int id)
-    {
-        var pizza = Get(id);
-        if (pizza is null)
-            return;
-
-        Pizzas.Remove(pizza);
-    }
-
-    public static void Update(Pizza pizza)
-    {
-        var index = Pizzas.FindIndex(p => p.Id == pizza.Id);
-        if (index == -1)
-            return;
-
-        Pizzas[index] = pizza;
+        return false;
     }
 }

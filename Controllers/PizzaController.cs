@@ -1,8 +1,7 @@
 
-using ContosoPizza.Data;
 using ContosoPizza.Models;
+using ContosoPizza.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ContosoPizza.Controllers;
 
@@ -10,41 +9,37 @@ namespace ContosoPizza.Controllers;
 [Route("[controller]")]
 public class PizzaController : ControllerBase
 {
-    private readonly PizzaDbContext _context;
+    private readonly PizzaService _pizzaService;
 
-    public PizzaController(PizzaDbContext context)
+    public PizzaController(PizzaService pizzaService)
     {
-        _context = context;
+        _pizzaService = pizzaService;
     }
 
     // GET: /Pizza
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Pizza>>> GetAll()
+    public ActionResult<IEnumerable<Pizza>> GetAll()
     {
-        var pizzas = await _context.Pizzas.ToListAsync();
-        return Ok(pizzas);
+        return Ok(_pizzaService.GetAll());
     }
 
     // GET: /Pizza/1
     [HttpGet("{id}")]
-    public async Task<ActionResult<Pizza>> Get(int id)
+    public ActionResult<Pizza> Get(int id)
     {
-        var pizza = await _context.Pizzas.FindAsync(id);
+        var pizza = _pizzaService.Get(id);
 
         if (pizza == null)
-        {
             return NotFound();
-        }
 
         return Ok(pizza);
     }
 
     // POST: /Pizza
     [HttpPost]
-    public async Task<ActionResult<Pizza>> Create(Pizza pizza)
+    public ActionResult<Pizza> Create(Pizza pizza)
     {
-        _context.Pizzas.Add(pizza);
-        await _context.SaveChangesAsync();
+        _pizzaService.Add(pizza);
 
         return CreatedAtAction(
             nameof(Get),
@@ -54,41 +49,23 @@ public class PizzaController : ControllerBase
 
     // PUT: /Pizza/1
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, Pizza pizza)
+    public IActionResult Update(int id, Pizza pizza)
     {
         if (id != pizza.Id)
-        {
             return BadRequest();
-        }
 
-        var existingPizza = await _context.Pizzas.FindAsync(id);
-
-        if (existingPizza == null)
-        {
+        if (!_pizzaService.Update(pizza))
             return NotFound();
-        }
-
-        existingPizza.Name = pizza.Name;
-        existingPizza.IsGlutenFree = pizza.IsGlutenFree;
-
-        await _context.SaveChangesAsync();
 
         return NoContent();
     }
 
     // DELETE: /Pizza/1
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
+    public IActionResult Delete(int id)
     {
-        var pizza = await _context.Pizzas.FindAsync(id);
-
-        if (pizza == null)
-        {
+        if (!_pizzaService.Delete(id))
             return NotFound();
-        }
-
-        _context.Pizzas.Remove(pizza);
-        await _context.SaveChangesAsync();
 
         return NoContent();
     }

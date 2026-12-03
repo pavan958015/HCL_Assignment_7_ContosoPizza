@@ -1,32 +1,22 @@
 
-using ContosoPizza.Data;
-using Microsoft.EntityFrameworkCore;
+using ContosoPizza.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Register services
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-
-// Configure MySQL with EF Core
-var connectionString = builder.Configuration
-    .GetConnectionString("PizzaDb")
-    ?? throw new InvalidOperationException(
-        "PizzaDb connection string was not found.");
-
-builder.Services.AddDbContext<PizzaDbContext>(options =>
-    options.UseMySQL(connectionString));
+builder.Services.AddSingleton<PizzaService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Configure HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-
+// HTTP only: do not redirect requests to HTTPS
 app.UseAuthorization();
 
 app.MapControllers();
